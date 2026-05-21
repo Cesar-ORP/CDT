@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+<h:head>
+    <title>Simulador CDT</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    
+  
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    
+</h:head>
+<h:body class="bg-light">
+
+    <div class="container py-5">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h1 class="display-5 fw-bold text-primary">Simulador de CDT</h1>
+                <p class="lead text-muted">Simule el rendimiento de su Certificado de Depósito a Término de forma rápida y sencilla.</p>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+           
+            <div class="col-lg-8 mx-auto">
+                <div class="card shadow-sm h-100 border-0">
+                    <div class="card-header bg-primary text-white py-3">
+                        <h4 class="mb-0 fs-5"><i class="bi bi-file-earmark-text"></i> Datos de Inversión</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <h:form id="cdtForm">
+                        
+                            <h5 class="mb-3 text-secondary border-bottom pb-2">Información del Inversionista</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <h:outputLabel for="nombre" value="Nombres" class="form-label fw-bold small text-muted" />
+                                    <h:inputText id="nombre" value="#{cdtControl.currentCdt.nombre}" class="form-control" required="true" requiredMessage="Requerido" validatorMessage="Solo se permiten letras">
+                                        <f:validateRegex pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$" />
+                                    </h:inputText>
+                                    <h:message for="nombre" class="text-danger small" />
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <h:outputLabel for="apellidos" value="Apellidos" class="form-label fw-bold small text-muted" />
+                                    <h:inputText id="apellidos" value="#{cdtControl.currentCdt.apellidos}" class="form-control" required="true" requiredMessage="Requerido" validatorMessage="Solo se permiten letras">
+                                        <f:validateRegex pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$" />
+                                    </h:inputText>
+                                    <h:message for="apellidos" class="text-danger small" />
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <h:outputLabel for="correo" value="Correo" class="form-label fw-bold small text-muted" />
+                                    <h:inputText id="correo" value="#{cdtControl.currentCdt.correo}" class="form-control" required="true" requiredMessage="Requerido" validatorMessage="Formato de correo inválido">
+                                        <f:validateRegex pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$" />
+                                    </h:inputText>
+                                    <h:message for="correo" class="text-danger small" />
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <h:outputLabel for="telefono" value="Teléfono" class="form-label fw-bold small text-muted" />
+                                    <h:inputText id="telefono" value="#{cdtControl.currentCdt.telefono}" class="form-control" required="true" requiredMessage="Requerido" validatorMessage="Solo se permiten números">
+                                        <f:validateRegex pattern="^[0-9]+$" />
+                                    </h:inputText>
+                                    <h:message for="telefono" class="text-danger small" />
+                                </div>
+                            </div>
+
+                            <h5 class="mb-3 mt-4 text-secondary border-bottom pb-2">Parámetros del CDT</h5>
+                            
+                            <div class="mb-3">
+                                <h:outputLabel for="dias" value="Plazo en días (Mínimo 30)" class="form-label fw-bold small text-muted" />
+                                <h:inputText id="dias" value="#{cdtControl.currentCdt.dias}" class="form-control" required="true" requiredMessage="Obligatorio" validatorMessage="Mínimo 30 días" converterMessage="Solo números permitidos">
+                                    <f:validateLongRange minimum="30" />
+                                </h:inputText>
+                                <h:message for="dias" class="text-danger small" />
+                            </div>
+
+                            <div class="mb-3">
+                                <h:outputLabel for="valor" value="Valor de Inversión ($)" class="form-label fw-bold small text-muted" />
+                                <h:inputText id="valor" value="#{cdtControl.currentCdt.valorInversion}" class="form-control" required="true" requiredMessage="Obligatorio" validatorMessage="Mínimo $2,000,000" converterMessage="Solo números permitidos">
+                                    <f:validateDoubleRange minimum="2000000.0" />
+                                </h:inputText>
+                                <h:message for="valor" class="text-danger small" />
+                            </div>
+
+                            <div class="mb-4">
+                                <h:outputLabel for="tasa" value="Tasa Efectiva Anual (%)" class="form-label fw-bold small text-muted" />
+                                <h:inputText id="tasa" value="#{cdtControl.currentCdt.tasaInteres}" class="form-control" required="true" requiredMessage="Obligatorio" converterMessage="Solo números permitidos" />
+                                <h:message for="tasa" class="text-danger small" />
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <h:commandButton action="#{cdtControl.simular}" value="Calcular Rendimiento" class="btn btn-primary fw-bold p-2" />
+                                <h:commandButton action="#{cdtControl.limpiar}" value="Limpiar Historial" class="btn btn-outline-secondary" immediate="true" />
+                            </div>
+
+                        </h:form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="card shadow-sm h-100 border-0">
+                    <div class="card-header bg-success text-white py-3">
+                        <h4 class="mb-0 fs-5"><i class="bi bi-graph-up"></i> Resultados de la Simulación</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <h:panelGroup rendered="#{empty cdtControl.historial}">
+                            <div class="alert alert-light border text-center py-5 text-muted" role="alert">
+                                <strong>Ninguna simulación registrada todavía.</strong><br/>
+                                Complete el formulario a la izquierda para proyectar su inversión.
+                            </div>
+                        </h:panelGroup>
+
+                        <h:panelGroup rendered="#{not empty cdtControl.historial}">
+                            <div class="table-responsive">
+                                <h:dataTable value="#{cdtControl.historial}" var="item" class="table table-bordered table-striped table-hover align-middle text-center mb-0 text-nowrap">
+                                    <h:column>
+                                        <f:facet name="header">Inversionista</f:facet>
+                                        <strong>#{item.nombre} #{item.apellidos}</strong><br/>
+                                        <small class="text-muted">#{item.telefono}</small>
+                                    </h:column>
+                                    <h:column>
+                                        <f:facet name="header">Parámetros</f:facet>
+                                        #{item.dias} Días<br/>
+                                        <h:outputText value="#{item.tasaInteres * (item.tasaInteres lt 1 ? 100 : 1)}" class="text-primary fw-bold">
+                                            <f:convertNumber type="number" maxFractionDigits="2" />
+                                        </h:outputText>% EA
+                                    </h:column>
+                                    <h:column>
+                                        <f:facet name="header">Inversión Inicial</f:facet>
+                                        <h:outputText value="#{item.valorInversion}" class="fw-bold">
+                                            <f:convertNumber type="currency" currencySymbol="$ " maxFractionDigits="0" />
+                                        </h:outputText>
+                                    </h:column>
+                                    <h:column>
+                                        <f:facet name="header">Rendimiento</f:facet>
+                                        <h:outputText value="#{item.gananciaBruta}" class="text-success fw-bold">
+                                            <f:convertNumber type="currency" currencySymbol="+$ " maxFractionDigits="0" />
+                                        </h:outputText>
+                                    </h:column>
+                                    <h:column>
+                                        <f:facet name="header">Total (Bruto)</f:facet>
+                                        <h:outputText value="#{item.valorTotal}" class="fs-5 text-primary fw-bold">
+                                            <f:convertNumber type="currency" currencySymbol="$ " maxFractionDigits="0" />
+                                        </h:outputText>
+                                    </h:column>
+                                </h:dataTable>
+                            </div>
+                        </h:panelGroup>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       
+        <footer class="mt-5 text-center text-muted border-top pt-4">
+            <p>Jhoan Sebastian Saldarriaga - 20222578160 Asignatura: Programacion por componentes</p>
+        </footer>
+
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</h:body>
+</html>
